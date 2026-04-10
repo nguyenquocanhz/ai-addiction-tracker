@@ -1,0 +1,40 @@
+{
+  "manifest_version": 2,
+  "name": "AI Addiction Tracker",
+  "version": "1.0.0",
+  "description": "Bạn có nghiện AI không? Thống kê thời gian dùng ChatGPT, Claude, Gemini.",
+  "permissions": [
+    "tabs", "storage", "alarms", "idle",
+    "*://chat.openai.com/*",
+    "*://chatgpt.com/*",
+    "*://claude.ai/*",
+    "*://gemini.google.com/*",
+    "*://copilot.microsoft.com/*",
+    "*://perplexity.ai/*",
+    "*://poe.com/*"
+  ],
+  "background": {
+    "scripts": ["src/background-mv2.js"],
+    "persistent": false
+  },
+  "browser_action": {
+    "default_popup": "popup.html",
+    "default_title": "AI Addiction Tracker",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "ai-addiction-tracker@gems-software",
+      "strict_min_version": "78.0"
+    }
+  }
+}

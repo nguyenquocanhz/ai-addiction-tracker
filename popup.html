@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Addiction Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* ── Reset & Tokens ──────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:        #080c14;
+  --bg2:       #0e1420;
+  --bg3:       #161d2e;
+  --border:    #1e2a40;
+  --text:      #e8edf5;
+  --muted:     #4a5568;
+  --accent:    #00d4ff;
+  --danger:    #ff4d6d;
+  --warn:      #ffb800;
+  --ok:        #00e5a0;
+  --chatgpt:   #10a37f;
+  --claude:    #d97757;
+  --gemini:    #4285f4;
+  --copilot:   #0078d4;
+  --perplexity:#20b2aa;
+  --poe:       #8b5cf6;
+  --facebook:  #1877f2;
+  --youtube:   #ff0000;
+  --r: 8px;
+}
+
+body {
+  width: 380px;
+  min-height: 520px;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Syne', sans-serif;
+  overflow-x: hidden;
+  padding-bottom: 52px; /* space for time widget */
+}
+
+/* ── Header ──────────────────────────────────────── */
+.header {
+  background: linear-gradient(135deg, #0a1628 0%, #0d1f3c 100%);
+  padding: 16px 20px 14px;
+  border-bottom: 1px solid var(--border);
+  position: relative;
+  overflow: hidden;
+}
+.header::before {
+  content: '';
+  position: absolute;
+  top: -20px; right: -20px;
+  width: 120px; height: 120px;
+  background: radial-gradient(circle, rgba(0,212,255,.12) 0%, transparent 70%);
+}
+.header-top { display: flex; align-items: center; justify-content: space-between; }
+.logo { display: flex; align-items: center; gap: 8px; }
+.logo-icon {
+  width: 32px; height: 32px;
+  background: linear-gradient(135deg, #00d4ff, #0078d4);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; box-shadow: 0 0 12px rgba(0,212,255,.3);
+}
+.logo-text { font-size: 14px; font-weight: 800; letter-spacing: -.3px; }
+.logo-sub { font-size: 9px; color: var(--muted); font-family: 'Space Mono', monospace; letter-spacing: .1em; }
+.share-btn {
+  background: rgba(0,212,255,.1);
+  border: 1px solid rgba(0,212,255,.25);
+  color: var(--accent);
+  padding: 5px 10px;
+  border-radius: 6px;
+  font-size: 10px;
+  font-family: 'Space Mono', monospace;
+  cursor: pointer;
+  transition: all .2s;
+}
+.share-btn:hover { background: rgba(0,212,255,.2); box-shadow: 0 0 8px rgba(0,212,255,.2); }
+
+/* ── Addiction Score ─────────────────────────────── */
+.score-section {
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  border-bottom: 1px solid var(--border);
+}
+.score-ring {
+  position: relative;
+  width: 72px; height: 72px; flex-shrink: 0;
+}
+.score-ring svg { transform: rotate(-90deg); }
+.score-ring-bg { fill: none; stroke: var(--border); stroke-width: 5; }
+.score-ring-fill {
+  fill: none; stroke-width: 5;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 1.2s cubic-bezier(.4,0,.2,1);
+  stroke: var(--accent);
+  stroke-dasharray: 201;
+  stroke-dashoffset: 201;
+}
+.score-num {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+}
+.score-val { font-size: 20px; font-weight: 800; font-family: 'Space Mono', monospace; line-height: 1; }
+.score-pct { font-size: 9px; color: var(--muted); margin-top: 1px; }
+.score-info { flex: 1; }
+.score-label { font-size: 16px; font-weight: 800; line-height: 1.2; }
+.score-desc { font-size: 11px; color: var(--muted); margin-top: 4px; line-height: 1.4; }
+.score-today {
+  display: flex; align-items: center; gap: 6px;
+  margin-top: 8px;
+  background: var(--bg3);
+  border-radius: 6px;
+  padding: 5px 10px;
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+}
+.score-today-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 6px var(--accent);
+  animation: pulse-dot 2s infinite;
+}
+@keyframes pulse-dot { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+/* ── Tabs ────────────────────────────────────────── */
+.tabs {
+  display: flex;
+  border-bottom: 1px solid var(--border);
+  padding: 0 20px;
+  gap: 0;
+}
+.tab {
+  flex: 1;
+  padding: 10px 0;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: all .2s;
+  letter-spacing: .03em;
+}
+.tab.active { color: var(--accent); border-color: var(--accent); }
+.tab:hover:not(.active) { color: var(--text); }
+
+/* ── Content Panels ──────────────────────────────── */
+.panel { display: none; padding: 16px 20px; }
+.panel.active { display: block; }
+
+/* ── Site Bars ───────────────────────────────────── */
+.site-list { display: flex; flex-direction: column; gap: 10px; }
+.site-row { }
+.site-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 5px; }
+.site-name { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; }
+.site-dot { width: 8px; height: 8px; border-radius: 50%; }
+.site-time { font-family: 'Space Mono', monospace; font-size: 11px; color: var(--muted); }
+.site-bar-track { height: 5px; background: var(--bg3); border-radius: 3px; overflow: hidden; }
+.site-bar-fill {
+  height: 100%; border-radius: 3px;
+  transition: width 1s cubic-bezier(.4,0,.2,1);
+  width: 0%;
+}
+
+/* ── Chart ───────────────────────────────────────── */
+.chart-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.chart-title { font-size: 12px; font-weight: 600; color: var(--muted); letter-spacing: .05em; text-transform: uppercase; }
+.chart-total { font-family: 'Space Mono', monospace; font-size: 11px; color: var(--text); }
+.chart-bars { display: flex; align-items: flex-end; gap: 4px; height: 80px; }
+.chart-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.chart-bar {
+  width: 100%; border-radius: 3px 3px 0 0;
+  min-height: 2px;
+  transition: height .8s cubic-bezier(.4,0,.2,1);
+  cursor: pointer;
+  position: relative;
+}
+.chart-bar:hover::after {
+  content: attr(data-tip);
+  position: absolute;
+  bottom: calc(100% + 4px);
+  left: 50%; transform: translateX(-50%);
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  padding: 3px 7px;
+  border-radius: 5px;
+  font-size: 10px;
+  font-family: 'Space Mono', monospace;
+  white-space: nowrap;
+  z-index: 10;
+  color: var(--text);
+}
+.chart-label { font-size: 9px; color: var(--muted); font-family: 'Space Mono', monospace; }
+.chart-label.today { color: var(--accent); }
+
+/* ── Tips ────────────────────────────────────────── */
+.tips-list { display: flex; flex-direction: column; gap: 8px; }
+.tip-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 11px 13px;
+  display: flex; gap: 10px;
+  align-items: flex-start;
+  transition: border-color .2s;
+}
+.tip-card:hover { border-color: rgba(0,212,255,.3); }
+.tip-icon {
+  width: 28px; height: 28px; flex-shrink: 0;
+  background: var(--bg3);
+  border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px;
+}
+.tip-title { font-size: 12px; font-weight: 600; margin-bottom: 2px; }
+.tip-body { font-size: 11px; color: var(--muted); line-height: 1.4; }
+
+/* ── Share Modal ─────────────────────────────────── */
+.modal-overlay {
+  display: none;
+  position: fixed; inset: 0; z-index: 100;
+  background: rgba(0,0,0,.7);
+  backdrop-filter: blur(4px);
+  align-items: center; justify-content: center;
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  width: 340px; padding: 20px;
+  animation: pop-in .25s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes pop-in { from{transform:scale(.85);opacity:0} to{transform:scale(1);opacity:1} }
+.modal-title { font-size: 14px; font-weight: 800; margin-bottom: 14px; }
+
+/* Share card preview */
+.share-card {
+  background: linear-gradient(135deg, #0a1628, #0d1f3c);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px;
+  margin-bottom: 14px;
+  font-family: 'Space Mono', monospace;
+  position: relative;
+  overflow: hidden;
+}
+.share-card::before {
+  content: '';
+  position: absolute;
+  top: -30px; right: -30px;
+  width: 160px; height: 160px;
+  background: radial-gradient(circle, rgba(0,212,255,.08) 0%, transparent 70%);
+  pointer-events: none;
+}
+.share-card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
+.share-card-title { font-size: 9px; color: var(--muted); letter-spacing: .08em; text-transform: uppercase; }
+.share-card-date { font-size: 9px; color: var(--muted); }
+.share-card-score { font-size: 40px; font-weight: 800; font-family: 'Syne', sans-serif; line-height: 1; margin-bottom: 2px; }
+.share-card-label { font-size: 11px; color: var(--muted); margin-bottom: 14px; }
+.share-card-divider { height: 1px; background: var(--border); margin-bottom: 10px; }
+.share-card-sites { display: flex; flex-direction: column; gap: 5px; }
+.share-card-site {
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 10px;
+}
+.share-card-site-left { display: flex; align-items: center; gap: 5px; }
+.share-card-site-bar {
+  height: 3px; border-radius: 2px;
+  margin-top: 2px;
+  transition: width .5s;
+}
+.share-card-footer { margin-top: 10px; font-size: 8px; color: var(--muted); text-align: right; }
+
+/* Action buttons */
+.share-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.btn {
+  flex: 1; padding: 9px; border-radius: 7px;
+  font-size: 11px; font-weight: 700;
+  cursor: pointer; border: none;
+  font-family: 'Space Mono', monospace;
+  transition: all .2s;
+  min-width: 80px;
+}
+.btn-primary { background: var(--accent); color: #000; }
+.btn-primary:hover { background: #33ddff; box-shadow: 0 0 12px rgba(0,212,255,.4); }
+.btn-success { background: var(--ok); color: #000; }
+.btn-success:hover { background: #00ffb3; box-shadow: 0 0 12px rgba(0,229,160,.4); }
+.btn-ghost { background: var(--bg3); color: var(--text); }
+.btn-ghost:hover { background: var(--border); }
+
+/* Download hint */
+.share-hint {
+  font-size: 9px; color: var(--muted);
+  font-family: 'Space Mono', monospace;
+  text-align: center;
+  margin-bottom: 10px;
+  margin-top: -4px;
+}
+
+/* ── Mini stats ───────────────────────────────────── */
+.mini-stats { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+.mini-card {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: 7px; padding: 10px 8px; text-align: center;
+}
+.mini-val { font-size: 16px; font-weight: 800; font-family: 'Space Mono', monospace; line-height: 1; }
+.mini-lbl { font-size: 9px; color: var(--muted); margin-top: 3px; text-transform: uppercase; letter-spacing: .05em; }
+
+/* ── Empty state ─────────────────────────────────── */
+.empty { text-align: center; padding: 28px 16px; color: var(--muted); font-size: 12px; line-height: 1.6; }
+.empty-icon { font-size: 32px; margin-bottom: 8px; }
+
+/* ────────────────────────────────────────────────────
+   TIME WIDGET — bottom left sticky bar
+   ──────────────────────────────────────────────────── */
+.time-widget {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  height: 48px;
+  background: var(--bg2);
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  gap: 0;
+  z-index: 90;
+}
+
+/* Clock block — LEFT */
+.tw-clock {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 80px;
+}
+.tw-time {
+  font-family: 'Space Mono', monospace;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: .04em;
+  line-height: 1;
+}
+.tw-date {
+  font-family: 'Space Mono', monospace;
+  font-size: 8px;
+  color: var(--muted);
+  margin-top: 2px;
+  letter-spacing: .04em;
+}
+
+/* Divider */
+.tw-sep {
+  width: 1px;
+  height: 28px;
+  background: var(--border);
+  margin: 0 12px;
+  flex-shrink: 0;
+}
+
+/* Online timer block — CENTER/RIGHT */
+.tw-session {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow: hidden;
+}
+.tw-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--muted);
+  flex-shrink: 0;
+  transition: background .3s;
+}
+.tw-dot.live {
+  background: var(--ok);
+  box-shadow: 0 0 5px var(--ok);
+  animation: pulse-dot 1.5s infinite;
+}
+.tw-session-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.tw-session-site {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.1;
+}
+.tw-session-time {
+  font-family: 'Space Mono', monospace;
+  font-size: 9px;
+  color: var(--muted);
+  line-height: 1.1;
+}
+.tw-idle {
+  font-family: 'Space Mono', monospace;
+  font-size: 9px;
+  color: var(--muted);
+  font-style: italic;
+}
+
+/* Total today badge */
+.tw-total {
+  margin-left: auto;
+  flex-shrink: 0;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 3px 7px;
+  font-family: 'Space Mono', monospace;
+  font-size: 9px;
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+/* Hidden canvas for image generation */
+#shareCanvas { display: none; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-top">
+    <div class="logo">
+      <div class="logo-icon">🧪</div>
+      <div>
+        <div class="logo-text">AI Addiction</div>
+        <div class="logo-sub">TRACKER v1.1</div>
+      </div>
+    </div>
+    <button class="share-btn" id="shareBtn">↗ CHIA SẺ</button>
+  </div>
+</div>
+
+<!-- SCORE -->
+<div class="score-section">
+  <div class="score-ring">
+    <svg width="72" height="72" viewBox="0 0 72 72">
+      <circle class="score-ring-bg" cx="36" cy="36" r="32"/>
+      <circle class="score-ring-fill" id="ringFill" cx="36" cy="36" r="32"/>
+    </svg>
+    <div class="score-num">
+      <div class="score-val" id="scoreVal">0</div>
+      <div class="score-pct">%</div>
+    </div>
+  </div>
+  <div class="score-info">
+    <div class="score-label" id="scoreLabel">Đang tải...</div>
+    <div class="score-desc" id="scoreDesc">Chưa có dữ liệu hôm nay.</div>
+    <div class="score-today">
+      <div class="score-today-dot"></div>
+      <span id="todayTotal">0 phút hôm nay</span>
+    </div>
+  </div>
+</div>
+
+<!-- TABS -->
+<div class="tabs">
+  <div class="tab active" data-tab="today">HÔM NAY</div>
+  <div class="tab" data-tab="week">TUẦN</div>
+  <div class="tab" data-tab="month">THÁNG</div>
+  <div class="tab" data-tab="tips">MẸO</div>
+</div>
+
+<!-- TODAY PANEL -->
+<div class="panel active" id="panel-today">
+  <div class="mini-stats" id="miniStats"></div>
+  <div class="site-list" id="todaySites"></div>
+</div>
+
+<!-- WEEK PANEL -->
+<div class="panel" id="panel-week">
+  <div class="chart-header">
+    <div class="chart-title">7 ngày qua</div>
+    <div class="chart-total" id="weekTotal">—</div>
+  </div>
+  <div class="chart-bars" id="weekChart"></div>
+  <div style="margin-top:14px" class="site-list" id="weekSites"></div>
+</div>
+
+<!-- MONTH PANEL -->
+<div class="panel" id="panel-month">
+  <div class="chart-header">
+    <div class="chart-title">30 ngày qua</div>
+    <div class="chart-total" id="monthTotal">—</div>
+  </div>
+  <div class="chart-bars" id="monthChart"></div>
+  <div style="margin-top:14px" class="site-list" id="monthSites"></div>
+</div>
+
+<!-- TIPS PANEL -->
+<div class="panel" id="panel-tips">
+  <div class="tips-list" id="tipsList"></div>
+</div>
+
+<!-- SHARE MODAL -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-title">📊 Chia sẻ độ nghiện AI</div>
+
+    <!-- Preview card (also used as template for canvas) -->
+    <div class="share-card" id="shareCard">
+      <div class="share-card-header">
+        <div class="share-card-title">AI ADDICTION TRACKER</div>
+        <div class="share-card-date" id="shareDate">—</div>
+      </div>
+      <div class="share-card-score" id="shareScore">—</div>
+      <div class="share-card-label" id="shareLabel">—</div>
+      <div class="share-card-divider"></div>
+      <div class="share-card-sites" id="shareSites"></div>
+      <div class="share-card-footer">7 ngày qua · AI Addiction Tracker v1.1</div>
+    </div>
+
+    <div class="share-hint" id="shareHint">Nhấn "Tải ảnh" để lưu hình, "Copy" để copy text</div>
+
+    <div class="share-actions">
+      <button class="btn btn-success" id="imgBtn">🖼 Tải ảnh</button>
+      <button class="btn btn-primary" id="copyBtn">📋 Copy text</button>
+      <button class="btn btn-ghost" id="closeModal">Đóng</button>
+    </div>
+  </div>
+</div>
+
+<!-- Hidden canvas for PNG export -->
+<canvas id="shareCanvas" width="600" height="420"></canvas>
+
+<!-- TIME WIDGET — bottom sticky bar -->
+<div class="time-widget">
+  <!-- Clock -->
+  <div class="tw-clock">
+    <div class="tw-time" id="twTime">00:00:00</div>
+    <div class="tw-date" id="twDate">popup timer</div>
+  </div>
+
+  <div class="tw-sep"></div>
+
+  <!-- Session info -->
+  <div class="tw-session">
+    <div class="tw-dot" id="twDot"></div>
+    <div class="tw-session-info">
+      <div class="tw-session-site" id="twSite">
+        <span class="tw-idle">Không có phiên nào đang chạy</span>
+      </div>
+      <div class="tw-session-time" id="twSessionTime"></div>
+    </div>
+  </div>
+
+  <!-- Today total -->
+  <div class="tw-total" id="twTotal">0p hôm nay</div>
+</div>
+
+<script src="src/popup.js"></script>
+</body>
+</html>

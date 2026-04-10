@@ -1,0 +1,59 @@
+{
+  "manifest_version": 3,
+  "name": "AI Addiction Tracker",
+  "version": "1.2.0",
+  "description": "Thống kê thời gian dùng ChatGPT, Claude, Gemini, Facebook, YouTube theo ngày/tuần/tháng.",
+  "permissions": ["tabs", "storage", "alarms", "idle"],
+  "host_permissions": [
+    "*://chat.openai.com/*",
+    "*://chatgpt.com/*",
+    "*://claude.ai/*",
+    "*://gemini.google.com/*",
+    "*://copilot.microsoft.com/*",
+    "*://perplexity.ai/*",
+    "*://poe.com/*",
+    "*://www.facebook.com/*",
+    "*://facebook.com/*",
+    "*://www.youtube.com/*",
+    "*://youtube.com/*",
+    "*://grok.com/*",
+    "*://x.ai/*"
+  ],
+  "background": {
+    "service_worker": "src/background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "*://chat.openai.com/*",
+        "*://chatgpt.com/*",
+        "*://claude.ai/*",
+        "*://gemini.google.com/*",
+        "*://copilot.microsoft.com/*",
+        "*://perplexity.ai/*",
+        "*://poe.com/*",
+        "*://www.facebook.com/*",
+        "*://facebook.com/*",
+        "*://www.youtube.com/*",
+        "*://youtube.com/*",
+        "*://grok.com/*"
+      ],
+      "js": ["src/content.js"],
+      "run_at": "document_end"
+    }
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "AI Addiction Tracker",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}
